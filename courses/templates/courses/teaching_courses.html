@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% load jalali_tags %}
+
+{% block title %}دوره‌های تدریس من{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="margin: 0;">دوره‌های من (مدرس)</h2>
+        <a href="{% url 'courses:create' %}" class="btn" style="background: #0f766e;">+ تعریف دوره جدید</a>
+    </div>
+</div>
+
+{% if courses %}
+    {% for course in courses %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h3 style="margin: 0 0 0.35rem;">{{ course.title }}</h3>
+                    <p style="margin: 0; color: #64748b; font-size: 0.9rem;">
+                        موضوع: {{ course.category.name }} |
+                        ظرفیت: {{ course.capacity }} نفر |
+                        شروع: {{ course.start_date|jalali }}
+                    </p>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <a href="{% url 'courses:detail' course.pk %}" class="btn">مشاهده</a>
+                    <a href="{% url 'enrollments:course_students' course.pk %}" class="btn" style="background: #7c3aed;">دانشجویان</a>
+                    <a href="{% url 'courses:update' course.pk %}" class="btn" style="background: #d97706;">ویرایش</a>
+                    <a href="{% url 'courses:session_create' course.pk %}" class="btn" style="background: #0f766e;">+ جلسه</a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p style="margin: 0; color: #64748b;">شما هنوز هیچ دوره‌ای تعریف نکرده‌اید.</p>
+    </div>
+{% endif %}
+{% endblock %}

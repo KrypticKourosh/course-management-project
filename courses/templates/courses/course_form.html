@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}ویرایش دوره{% else %}تعریف دوره جدید{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 620px; margin: 0 auto;">
+    <div class="form-header">
+        <h2>{% if object %}ویرایش دوره{% else %}تعریف دوره جدید{% endif %}</h2>
+        <p>{% if object %}اطلاعات دوره «{{ object.title }}» را ویرایش کنید.{% else %}مشخصات دوره آموزشی خود را وارد کنید.{% endif %}</p>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="errorlist" style="margin-bottom: 1rem;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <small class="help-text">{{ field.help_text }}</small>
+                {% endif %}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-block">{% if object %}ذخیره تغییرات{% else %}ثبت دوره{% endif %}</button>
+    </form>
+</div>
+{% endblock %}

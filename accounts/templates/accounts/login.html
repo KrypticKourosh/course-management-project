@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}ورود به سامانه{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 440px; margin: 0 auto;">
+    <div class="form-header">
+        <h2>ورود به سامانه</h2>
+        <p>برای دسترسی به دوره‌ها و پنل کاربری خود وارد شوید.</p>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="errorlist" style="margin-bottom: 1rem;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-block">ورود به حساب</button>
+    </form>
+
+    <div class="form-footer">
+        حساب کاربری ندارید؟
+        <a href="{% url 'accounts:register' %}">ثبت‌نام کنید</a>
+    </div>
+</div>
+{% endblock %}

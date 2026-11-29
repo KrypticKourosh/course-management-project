@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}صفحه اصلی | سامانه مدیریت دوره‌ها{% endblock %}
+
+{% block content %}
+<div class="card">
+    {% if user.is_authenticated %}
+        <h2>سلام {{ user.get_full_name|default:user.username }}!</h2>
+        <p>شما با نقش <strong>{{ user.get_role_display }}</strong> وارد سامانه شده‌اید.</p>
+        <a href="{% url 'courses:list' %}" class="btn">مشاهده همه دوره‌ها</a>
+    {% else %}
+        <h2>به سامانه مدیریت دوره‌های آموزشی خوش آمدید</h2>
+        <p>برای مشاهده و ثبت‌نام در دوره‌ها یا مدیریت کلاس‌های خود، وارد حساب کاربری شوید یا ثبت‌نام کنید.</p>
+        <a href="{% url 'accounts:login' %}" class="btn">ورود به حساب</a>
+        <a href="{% url 'accounts:register' %}" class="btn" style="background: #0f766e; margin-right: 0.5rem;">ثبت‌نام</a>
+    {% endif %}
+</div>
+{% endblock %}

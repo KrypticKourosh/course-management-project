@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load jalali_tags %}
+
+{% block title %}دانشجویان دوره {{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="margin: 0;">دانشجویان ثبت‌نام‌شده</h2>
+            <p style="margin: 0.3rem 0 0; color: #64748b;">
+                دوره: <strong>{{ course.title }}</strong>
+                ({{ enrollments|length }} از {{ course.capacity }} نفر)
+            </p>
+        </div>
+        <a href="{% url 'courses:detail' course.pk %}" class="btn" style="background: #64748b;">بازگشت به دوره</a>
+    </div>
+</div>
+
+{% if enrollments %}
+    {% for enrollment in enrollments %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h3 style="margin: 0 0 0.3rem;">
+                        {{ enrollment.student.get_full_name|default:enrollment.student.username }}
+                        <small style="color: #64748b; font-weight: normal;">({{ enrollment.student.username }})</small>
+                    </h3>
+                    <p style="margin: 0; color: #475569; font-size: 0.9rem;">
+                        ایمیل: {{ enrollment.student.email|default:"—" }} |
+                        تاریخ ثبت‌نام: {{ enrollment.enrolled_at|jalali }}
+                    </p>
+                    <p style="margin: 0.35rem 0 0; font-size: 0.95rem;">
+                        <strong>نمره:</strong>
+                        {% if enrollment.grade is not None %}{{ enrollment.grade }} از ۲۰{% else %}ثبت نشده{% endif %}
+                        {% if enrollment.evaluation %}
+                            | <strong>ارزیابی:</strong> {{ enrollment.evaluation }}
+                        {% endif %}
+                    </p>
+                </div>
+                <a href="{% url 'enrollments:grade' enrollment.pk %}" class="btn" style="background: #0f766e;">ثبت / ویرایش نمره</a>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p style="margin: 0; color: #64748b;">هنوز دانشجویی در این دوره ثبت‌نام نکرده است.</p>
+    </div>
+{% endif %}
+{% endblock %}

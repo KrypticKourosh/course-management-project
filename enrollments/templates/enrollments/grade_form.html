@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}ثبت نمره و ارزیابی{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 540px; margin: 0 auto;">
+    <div class="form-header">
+        <h2>ثبت نمره و ارزیابی دانشجو</h2>
+        <p>
+            دانشجو: <strong>{{ enrollment.student.get_full_name|default:enrollment.student.username }}</strong> |
+            دوره: <strong>{{ enrollment.course.title }}</strong>
+        </p>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="errorlist" style="margin-bottom: 1rem;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-block">ذخیره نمره و ارزیابی</button>
+    </form>
+
+    <div class="form-footer">
+        <a href="{% url 'enrollments:course_students' enrollment.course.pk %}">بازگشت به لیست دانشجویان</a>
+    </div>
+</div>
+{% endblock %}

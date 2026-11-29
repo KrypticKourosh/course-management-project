@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% load jalali_tags %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="margin: 0;">{{ course.title }}</h2>
+        <span style="background: #dbeafe; color: #1e40af; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.9rem;">
+            {{ course.category.name }}
+        </span>
+    </div>
+
+    <p style="margin-top: 1rem;">{{ course.description }}</p>
+
+    <div style="background: #f8fafc; padding: 1rem; border-radius: 6px; margin-top: 1rem;">
+        <p style="margin: 0.25rem 0;"><strong>مدرس:</strong> {{ course.instructor.get_full_name|default:course.instructor.username }}</p>
+        <p style="margin: 0.25rem 0;">
+            <strong>ظرفیت:</strong> {{ course.capacity }} نفر
+            (باقی‌مانده: {{ remaining_capacity }} نفر)
+        </p>
+        <p style="margin: 0.25rem 0;"><strong>تاریخ برگزاری:</strong> از {{ course.start_date|jalali }} تا {{ course.end_date|jalali }}</p>
+        <p style="margin: 0.25rem 0;">
+            <strong>هزینه:</strong>
+            {% if course.price == 0 %}رایگان{% else %}{{ course.price }} تومان{% endif %}
+        </p>
+    </div>
+
+    <div style="margin-top: 1.25rem; display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+        <a href="{% url 'courses:list' %}" class="btn" style="background: #64748b;">بازگشت به لیست دوره‌ها</a>
+        {% if user == course.instructor %}
+            <a href="{% url 'courses:update' course.pk %}" class="btn" style="background: #d97706;">ویرایش دوره</a>
+            <a href="{% url 'enrollments:course_students' course.pk %}" class="btn" style="background: #0f766e;">
+                دانشجویان ثبت‌نام‌شده ({{ enrolled_count }})
+            </a>
+        {% elif user.is_authenticated and user.role == 'student' %}
+            {% if is_enrolled %}
+                <span style="color: #166534; font-weight: bold;">شما در این دوره ثبت‌نام کرده‌اید.</span>
+            {% elif remaining_capacity > 0 %}
+                <form action="{% url 'enrollments:enroll' course.pk %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn" style="background: #16a34a;">ثبت‌نام در دوره</button>
+                </form>
+            {% else %}
+                <span style="color: #991b1b; font-weight: bold;">ظرفیت دوره تکمیل شده است.</span>
+            {% endif %}
+        {% elif not user.is_authenticated %}
+            <a href="{% url 'accounts:login' %}" class="btn">برای ثبت‌نام وارد شوید</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <h3 style="margin: 0;">جلسات دوره</h3>
+        {% if user == course.instructor %}
+            <a href="{% url 'courses:session_create' course.pk %}" class="btn" style="background: #0f766e;">+ افزودن جلسه جدید</a>
+        {% endif %}
+    </div>
+
+    {% if sessions %}
+        <ul style="padding-right: 1.25rem; margin-top: 1rem;">
+            {% for session in sessions %}
+                <li style="margin-bottom: 0.6rem;">
+                    <strong>{{ session.title }}</strong> —
+                    تاریخ: {{ session.date|jalali }} |
+                    ساعت: {{ session.start_time }} تا {{ session.end_time }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p style="color: #64748b; margin-top: 1rem;">هنوز جلسه‌ای برای این دوره تعریف نشده است.</p>
+    {% endif %}
+</div>
+{% endblock %}

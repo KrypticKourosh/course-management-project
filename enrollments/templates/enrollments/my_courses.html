@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load jalali_tags %}
+
+{% block title %}دوره‌های ثبت‌نام‌شده من{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <h2 style="margin: 0;">دوره‌های من (دانشجو)</h2>
+        <a href="{% url 'courses:list' %}" class="btn">مشاهده همه دوره‌ها</a>
+    </div>
+</div>
+
+{% if enrollments %}
+    {% for enrollment in enrollments %}
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h3 style="margin: 0 0 0.35rem;">{{ enrollment.course.title }}</h3>
+                    <p style="margin: 0 0 0.4rem; color: #475569;">
+                        موضوع: <strong>{{ enrollment.course.category.name }}</strong> |
+                        مدرس: <strong>{{ enrollment.course.instructor.get_full_name|default:enrollment.course.instructor.username }}</strong>
+                    </p>
+                    <p style="margin: 0 0 0.4rem; color: #64748b; font-size: 0.9rem;">
+                        تاریخ شروع دوره: {{ enrollment.course.start_date|jalali }} |
+                        تاریخ ثبت‌نام: {{ enrollment.enrolled_at|jalali }}
+                    </p>
+                    {% if enrollment.grade is not None or enrollment.evaluation %}
+                        <div style="background: #f8fafc; padding: 0.75rem; border-radius: 6px; margin-top: 0.5rem;">
+                            {% if enrollment.grade is not None %}
+                                <p style="margin: 0;"><strong>نمره:</strong> {{ enrollment.grade }} از ۲۰</p>
+                            {% endif %}
+                            {% if enrollment.evaluation %}
+                                <p style="margin: 0.25rem 0 0;"><strong>ارزیابی مدرس:</strong> {{ enrollment.evaluation }}</p>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <p style="margin: 0.4rem 0 0; color: #64748b; font-size: 0.9rem;">هنوز نمره یا ارزیابی ثبت نشده است.</p>
+                    {% endif %}
+                </div>
+                <a href="{% url 'courses:detail' enrollment.course.pk %}" class="btn">جزئیات دوره</a>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <p style="margin: 0; color: #64748b;">شما هنوز در هیچ دوره‌ای ثبت‌نام نکرده‌اید.</p>
+    </div>
+{% endif %}
+{% endblock %}
