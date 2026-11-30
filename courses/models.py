@@ -23,7 +23,7 @@ class Course(models.Model):
         return f'{self.title} by {self.instructor}'
 
 class Session(models.Model):
-    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name='sessions')
     title = models.CharField(max_length=200)
     date = models.DateField()
     start_time = models.TimeField()
