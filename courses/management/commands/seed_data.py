@@ -135,6 +135,7 @@ class Command(BaseCommand):
         Enrollment.objects.get_or_create(
             student=students[1],
             course=course1,
+  
         )
         Enrollment.objects.get_or_create(
             student=students[0],
