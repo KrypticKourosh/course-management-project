@@ -1,8 +1,12 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import redirect
 
 from .models import User
+
+logger = logging.getLogger(__name__)
 
 
 class RoleRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -16,6 +20,12 @@ class RoleRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
     def handle_no_permission(self):
         if self.request.user.is_authenticated:
+            logger.warning(
+                'Unauthorized access attempt: user=%s role=%s path=%s',
+                self.request.user.username,
+                self.request.user.role,
+                self.request.path,
+            )
             messages.error(self.request, self.permission_denied_message)
             return redirect('courses:list')
         return super().handle_no_permission()

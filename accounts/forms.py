@@ -6,8 +6,10 @@ User = get_user_model()
 
 
 def _style_fields(fields):
-    """Add consistent styling class to all form widgets."""
+    """Add consistent styling class to all non-checkbox form widgets."""
     for field in fields.values():
+        if isinstance(field.widget, forms.CheckboxInput):
+            continue
         existing_class = field.widget.attrs.get('class', '')
         field.widget.attrs['class'] = f'{existing_class} form-control'.strip()
 
@@ -65,6 +67,11 @@ class UserLoginForm(AuthenticationForm):
         label='رمز عبور',
         strip=False,
         widget=forms.PasswordInput(attrs={'placeholder': '••••••••', 'dir': 'ltr'}),
+    )
+    remember_me = forms.BooleanField(
+        required=False,
+        initial=True,
+        label='مرا به خاطر بسپار',
     )
 
     error_messages = {

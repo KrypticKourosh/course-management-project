@@ -24,7 +24,32 @@
             <a href="{% url 'courses:list' %}" class="btn" style="background: #64748b;">پاک کردن</a>
         {% endif %}
     </form>
+
+    {% if cookie_category %}
+        <div style="margin-top: 1rem; padding: 0.75rem 1rem; background: #eff6ff; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+            <span>
+                آخرین موضوعی که دنبال می‌کردید: <strong>{{ cookie_category.name }}</strong>
+            </span>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="{% url 'courses:list' %}?category={{ cookie_category.pk }}" class="btn" style="padding: 0.35rem 0.75rem; font-size: 0.85rem;">مشاهده دوره‌های این موضوع</a>
+                <a href="{% url 'courses:list' %}?clear_cookie=1" class="btn" style="background: #64748b; padding: 0.35rem 0.75rem; font-size: 0.85rem;">حذف پیشنهاد</a>
+            </div>
+        </div>
+    {% endif %}
 </div>
+
+{% if recent_courses %}
+    <div class="card" style="background: #f8fafc;">
+        <h3 style="margin: 0 0 0.75rem; font-size: 1rem; color: #1e3a8a;">دوره‌هایی که اخیراً مشاهده کرده‌اید</h3>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+            {% for recent in recent_courses %}
+                <a href="{% url 'courses:detail' recent.pk %}" style="background: #fff; border: 1px solid #cbd5e1; padding: 0.45rem 0.85rem; border-radius: 6px; text-decoration: none; color: #1e293b; font-size: 0.9rem;">
+                    {{ recent.title }} <small style="color: #64748b;">({{ recent.category.name }})</small>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+{% endif %}
 
 {% if courses %}
     {% for course in courses %}
